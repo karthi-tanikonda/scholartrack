@@ -107,7 +107,7 @@ export const DesktopSidebar = ({
       )}
       initial={false}
       animate={{
-        width: animate ? (open ? 290 : 76) : 290,
+        width: animate ? (open ? 310 : 84) : 310,
       }}
       transition={{
         duration: 0.22,
@@ -138,7 +138,7 @@ export const MobileSidebar = ({
     <>
       <div
         className={cn(
-          'h-14 px-4 flex flex-row md:hidden items-center justify-between bg-[#FCFBF8]/95 backdrop-blur-md border-b border-[#E4DFD5] w-full sticky top-0 z-30 no-print'
+          'h-16 px-4 flex flex-row md:hidden items-center justify-between bg-[#FCFBF8]/95 backdrop-blur-md border-b border-[#E4DFD5] w-full sticky top-0 z-30 no-print'
         )}
         {...props}
       >

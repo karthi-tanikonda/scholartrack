@@ -345,18 +345,20 @@ export function WorkspaceTasks({
                 <button
                   type="button"
                   onClick={() => openEditTask(task)}
-                  className="p-1.5 text-[#5F6670] hover:text-[#1F2937] hover:bg-[#FAF8F3] rounded-lg ui-transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#5F6670] hover:text-[#1F2937] bg-[#FAF8F3] border border-[#E4DFD5] hover:border-[#B9C7D6] rounded-lg ui-transition cursor-pointer"
                   title="Edit task"
                 >
-                  <Pencil className="w-4 h-4" />
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteTask(task.id)}
-                  className="p-1.5 text-[#5F6670] hover:text-[#94483E] hover:bg-[#F6EAE8] rounded-lg ui-transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] rounded-lg ui-transition cursor-pointer"
                   title="Delete task"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
                 </button>
               </>
             )}
@@ -607,18 +609,20 @@ export function WorkspaceTasks({
                         <button
                           type="button"
                           onClick={() => openEditMilestone(m)}
-                          className="p-2 text-[#5F6670] hover:text-[#1F2937] bg-[#FFFFFF] border border-[#DDD7CA] rounded-lg ui-transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1F2937] bg-[#FFFFFF] border border-[#DDD7CA] hover:bg-[#FAF8F3] rounded-lg ui-transition cursor-pointer"
                           title="Edit milestone"
                         >
-                          <Pencil className="w-4 h-4" />
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteMilestone(m)}
-                          className="p-2 text-[#5F6670] hover:text-[#94483E] bg-[#FFFFFF] border border-[#DDD7CA] rounded-lg ui-transition"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] rounded-lg ui-transition cursor-pointer"
                           title="Delete milestone"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
                         </button>
                       </>
                     )}

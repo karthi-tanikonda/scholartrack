@@ -37,11 +37,11 @@ function ScholarLogo({ compact = false }: { compact?: boolean }) {
       to="/"
       className="flex items-center gap-3 py-1 relative z-20 min-w-0 group"
     >
-      <div className="w-9 h-9 rounded-md border border-[#E4DFD5] bg-[#FFFFFF] flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(31,41,55,0.05)] group-hover:border-[#4A7BA7]/50 transition-colors">
+      <div className="w-10 h-10 rounded-md border border-[#E4DFD5] bg-[#FFFFFF] flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(31,41,55,0.05)] group-hover:border-[#4A7BA7]/50 transition-colors">
         <img
           src="/logo-mark.png"
           alt="ScholarTrack"
-          className="w-6 h-6 object-contain"
+          className="w-7 h-7 object-contain"
         />
       </div>
       {!compact && (
@@ -313,7 +313,7 @@ function WorkspaceShell({
 
       {/* Main Column with Sleek Top Workspace Navbar */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="hidden md:flex sticky top-0 z-20 h-14 px-6 lg:px-8 items-center justify-between gap-4 border-b border-[#E4DFD5] bg-[#FCFBF8]/90 backdrop-blur-md no-print">
+        <header className="hidden md:flex sticky top-0 z-20 h-16 px-6 lg:px-8 items-center justify-between gap-4 border-b border-[#E4DFD5] bg-[#FCFBF8]/90 backdrop-blur-md no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -324,12 +324,18 @@ function WorkspaceShell({
               }}
               title={pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
               aria-label={pinned ? 'Unpin sidebar' : 'Pin sidebar open'}
-              className="p-1.5 rounded-md border border-[#E4DFD5] bg-[#FFFFFF] text-[#5F6670] hover:text-[#1F2937] hover:border-[#C9C1B2] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E4DFD5] bg-[#FFFFFF] text-xs font-medium text-[#5F6670] hover:text-[#1F2937] hover:border-[#C9C1B2] transition-colors cursor-pointer shrink-0"
             >
               {pinned ? (
-                <PanelLeftClose className="w-4 h-4" />
+                <>
+                  <PanelLeftClose className="w-4 h-4" />
+                  <span className="hidden lg:inline">Unpin</span>
+                </>
               ) : (
-                <PanelLeftOpen className="w-4 h-4" />
+                <>
+                  <PanelLeftOpen className="w-4 h-4" />
+                  <span className="hidden lg:inline">Menu</span>
+                </>
               )}
             </button>
 
@@ -367,22 +373,22 @@ function WorkspaceShell({
             <button
               type="button"
               onClick={onOpenCreate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[#4A7BA7] text-white hover:bg-[#3A658C] transition-colors shadow-xs whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold bg-[#4A7BA7] text-white hover:bg-[#3A658C] transition-colors shadow-xs whitespace-nowrap cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>New Room</span>
             </button>
 
             <div className="h-5 w-px bg-[#E4DFD5] mx-0.5" />
 
-            <div className="flex items-center gap-2 pl-0.5">
+            <div className="flex items-center gap-2.5 pl-0.5">
               <div
                 title={`${user.name} (${user.email})`}
-                className="w-7 h-7 rounded-md bg-[#DCE8F5] border border-[#BFD5EB] text-[#2E5478] font-bold text-[11px] flex items-center justify-center shrink-0"
+                className="w-8 h-8 rounded-md bg-[#DCE8F5] border border-[#BFD5EB] text-[#2E5478] font-bold text-xs flex items-center justify-center shrink-0"
               >
                 {userInitial}
               </div>
-              <span className="hidden xl:inline text-xs font-medium text-[#1F2937] max-w-[120px] truncate">
+              <span className="hidden xl:inline text-xs font-semibold text-[#1F2937] max-w-[130px] truncate">
                 {user.name}
               </span>
               <button
@@ -390,16 +396,17 @@ function WorkspaceShell({
                 onClick={onRequestLogout}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="p-1.5 rounded-md text-[#5F6670] hover:text-[#B45343] hover:bg-[#F9EDEB] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#E4DFD5] bg-[#FFFFFF] text-xs font-medium text-[#5F6670] hover:text-[#B45343] hover:border-[#E4C7C2] hover:bg-[#F9EDEB] transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
+                <span className="hidden lg:inline">Sign Out</span>
               </button>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 min-w-0 p-5 sm:p-8 lg:p-10">
-          <div className="max-w-[1440px] mx-auto">{children}</div>
+        <main className="flex-1 min-w-0 p-6 sm:p-8 lg:p-10">
+          <div className="max-w-[1560px] mx-auto">{children}</div>
         </main>
       </div>
     </div>

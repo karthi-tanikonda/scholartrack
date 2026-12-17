@@ -151,7 +151,7 @@ export function MentorDashboardPage({
             return (
               <div
                 key={t.id}
-                className="glass-surface border border-[#E4DFD5] rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-[#4A7BA7] shadow-[0_4px_24px_-6px_rgba(31,41,55,0.06)] ui-transition"
+                className="glass-surface border border-[#E4DFD5] rounded-2xl p-7 flex flex-col justify-between space-y-5 hover:border-[#4A7BA7] shadow-[0_4px_24px_-6px_rgba(31,41,55,0.06)] ui-transition"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-2">
@@ -234,9 +234,10 @@ export function MentorDashboardPage({
                       }}
                       title="Delete project room"
                       aria-label={`Delete ${t.name}`}
-                      className="p-1.5 rounded-md text-[#94483E] hover:bg-[#F9EDEB] border border-transparent hover:border-[#E4C7C2] ui-transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] ui-transition cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
+                      <span>Delete</span>
                     </button>
                     <Link
                       to={`/teams/${t.id}`}
@@ -269,7 +270,7 @@ export function MentorDashboardPage({
                   {otherRooms.map((r) => (
                     <div
                       key={r.id}
-                      className="glass-surface border border-[#E4DFD5] rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-[#4A7BA7] shadow-[0_4px_24px_-6px_rgba(31,41,55,0.06)] ui-transition"
+                      className="glass-surface border border-[#E4DFD5] rounded-2xl p-7 flex flex-col justify-between space-y-4 hover:border-[#4A7BA7] shadow-[0_4px_24px_-6px_rgba(31,41,55,0.06)] ui-transition"
                     >
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -310,9 +311,10 @@ export function MentorDashboardPage({
                               }}
                               title="Delete project room"
                               aria-label={`Delete ${r.name}`}
-                              className="p-1.5 rounded-md text-[#94483E] hover:bg-[#F9EDEB] border border-transparent hover:border-[#E4C7C2] ui-transition cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] ui-transition cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
+                              <span>Delete</span>
                             </button>
                           )}
                           <Link

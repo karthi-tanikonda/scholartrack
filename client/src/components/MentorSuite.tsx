@@ -354,9 +354,11 @@ export function MentorSuite({
                     <button
                       type="button"
                       onClick={() => setSuggestions(suggestions.filter((_, i) => i !== idx))}
-                      className="p-1.5 text-[#94483E]"
+                      title="Remove suggestion"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] rounded-lg cursor-pointer shrink-0"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove</span>
                     </button>
                   )}
                 </div>

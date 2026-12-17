@@ -554,18 +554,20 @@ export function ResearchRepository({
                           <button
                             type="button"
                             onClick={() => openEditModal(paper)}
-                            className="p-2 text-[#5F6670] hover:text-[#1F2937] bg-[#FAF8F3] border border-[#E4DFD5] rounded-lg ui-transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F2937] bg-[#FAF8F3] border border-[#E4DFD5] hover:border-[#4A7BA7] rounded-lg ui-transition cursor-pointer"
                             title="Edit resource"
                           >
-                            <Pencil className="w-4 h-4" />
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(paper.id)}
-                            className="p-2 text-[#5F6670] hover:text-[#94483E] bg-[#FAF8F3] border border-[#E4DFD5] rounded-lg ui-transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#94483E] bg-[#F9EDEB] border border-[#E4C7C2] hover:bg-[#F3DFDC] rounded-lg ui-transition cursor-pointer"
                             title="Delete resource"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
                           </button>
                         </>
                       )}
