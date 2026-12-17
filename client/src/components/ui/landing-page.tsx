@@ -33,16 +33,18 @@ export interface ScrollGlobeProps {
     }[];
   };
   className?: string;
+  transitionClassName?: string;
+  isExiting?: boolean;
   onSignIn?: () => void;
   onSignUp?: () => void;
 }
 
 const defaultGlobeConfig = {
   positions: [
-    { top: '50%', left: '74%', scale: 1.2 }, // Hero: balanced right
-    { top: '26%', left: '50%', scale: 0.85 }, // Mentorship: subtle top center
-    { top: '52%', left: '82%', scale: 1.35 }, // Research & Voice: right backdrop
-    { top: '50%', left: '50%', scale: 1.45 }, // CTA: centered backdrop
+    { top: '52%', left: '74%', scale: 1.18 }, // Hero: balanced right
+    { top: '50%', left: '50%', scale: 1.15 }, // Mentorship: centered backdrop
+    { top: '52%', left: '78%', scale: 1.25 }, // Research & Voice: right backdrop
+    { top: '50%', left: '50%', scale: 1.32 }, // CTA: centered backdrop
   ],
 };
 
@@ -52,6 +54,8 @@ export function ScrollGlobe({
   sections,
   globeConfig = defaultGlobeConfig,
   className,
+  transitionClassName,
+  isExiting = false,
   onSignIn,
   onSignUp,
 }: ScrollGlobeProps) {
@@ -140,7 +144,8 @@ export function ScrollGlobe({
     <div
       ref={containerRef}
       className={cn(
-        'relative w-full max-w-screen overflow-x-hidden min-h-screen text-[#1F2937]',
+        'relative w-full overflow-x-clip min-h-screen text-[#1F2937] transition-opacity duration-200',
+        isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100',
         className
       )}
     >
@@ -259,10 +264,10 @@ export function ScrollGlobe({
 
       {/* Smoothly Repositioning Interactive Globe */}
       <div
-        className="fixed z-10 pointer-events-none will-change-transform transition-all duration-[1400ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+        className="fixed top-0 left-0 z-10 pointer-events-none will-change-transform transition-all duration-[1400ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{
           transform: globeTransform,
-          opacity: activeSection === 3 ? 0.35 : 0.85,
+          opacity: activeSection === 1 || activeSection === 3 ? 0.55 : 0.9,
         }}
       >
         <div className="scale-75 sm:scale-90 lg:scale-100">
@@ -271,6 +276,7 @@ export function ScrollGlobe({
       </div>
 
       {/* Scroll Sections */}
+      <div className={transitionClassName}>
       {sections.map((section, index) => (
         <section
           key={section.id}
@@ -405,6 +411,7 @@ export function ScrollGlobe({
           </div>
         </section>
       ))}
+      </div>
     </div>
   );
 }
@@ -518,7 +525,8 @@ export default function LandingPage() {
       sections={sections}
       onSignIn={goSignIn}
       onSignUp={goSignUp}
-      className={isLeaving ? 'animate-pageExit' : 'animate-pageEnter'}
+      isExiting={isLeaving}
+      transitionClassName={isLeaving ? 'animate-pageExit' : 'animate-pageEnter'}
     />
   );
 }
