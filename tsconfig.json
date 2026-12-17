@@ -16,5 +16,5 @@
     },
     "types": ["node"]
   },
-  "include": ["server/**/*", "client/src/**/*", "tests/**/*"]
+  "include": ["api/**/*", "server/**/*", "client/src/**/*", "tests/**/*"]
 }

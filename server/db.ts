@@ -89,6 +89,12 @@ function resolveDatabaseConfig(dbPathOrUrl?: string): {
     };
   }
 
+  if (process.env.VERCEL) {
+    throw new Error(
+      'TURSO_DATABASE_URL environment variable is required when running on Vercel.'
+    );
+  }
+
   const defaultPath = path.resolve(process.cwd(), 'data/project_tracker.sqlite');
   fs.mkdirSync(path.dirname(defaultPath), { recursive: true });
   return {
