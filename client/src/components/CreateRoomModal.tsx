@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { Check, Copy, GraduationCap, Minus, Plus, Users, X } from 'lucide-react';
 import { apiFetch } from '../api';
 import type { InviteLink, TeamSummary } from '../types';
 import { CustomDatePicker } from './CustomDatePicker';
@@ -7,6 +7,132 @@ import { CustomDatePicker } from './CustomDatePicker';
 interface CreateRoomModalProps {
   onClose: () => void;
   onCreated: (teamId: number) => void;
+}
+
+interface SeatCounterProps {
+  label: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  value: number;
+  min: number;
+  max: number;
+  presets: number[];
+  onChange: (next: number) => void;
+}
+
+function SeatCounterCard({
+  label,
+  subtitle,
+  icon,
+  value,
+  min,
+  max,
+  presets,
+  onChange,
+}: SeatCounterProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n)));
+
+  const commitDraft = () => {
+    if (draft === null) return;
+    const parsed = Number(draft);
+    onChange(Number.isFinite(parsed) && draft.trim() !== '' ? clamp(parsed) : min);
+    setDraft(null);
+  };
+
+  return (
+    <div className="p-4 rounded-xl border border-[#E4DFD5] bg-[#FCFBF8] space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#DCE8F5]/80 text-[#2F5375] flex items-center justify-center shrink-0">
+            {icon}
+          </div>
+          <div>
+            <div className="text-sm font-semibold text-[#1F2937]">{label}</div>
+            <div className="text-[11px] text-[#5F6670]">{subtitle}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stepper + Direct Input */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(null);
+            onChange(clamp(value - 1));
+          }}
+          disabled={value <= min}
+          aria-label={`Decrease ${label}`}
+          className="w-9 h-9 rounded-lg border border-[#DDD7CA] bg-[#FFFFFF] text-[#1F2937] hover:border-[#4A7BA7] hover:bg-[#FAF8F3] disabled:opacity-40 flex items-center justify-center ui-transition cursor-pointer"
+        >
+          <Minus className="w-4 h-4" />
+        </button>
+
+        <input
+          type="number"
+          min={min}
+          max={max}
+          required
+          aria-label={label}
+          value={draft ?? String(value)}
+          onChange={(e) => {
+            const raw = e.target.value;
+            setDraft(raw);
+            if (raw.trim() !== '') {
+              const num = Number(raw);
+              if (Number.isInteger(num) && num >= min && num <= max) {
+                onChange(num);
+              }
+            }
+          }}
+          onBlur={commitDraft}
+          className="flex-1 min-w-0 h-9 px-3 text-center text-sm font-semibold bg-[#FFFFFF] border border-[#DDD7CA] rounded-lg text-[#1F2937] focus:outline-none focus:border-[#4A7BA7]"
+        />
+
+        <button
+          type="button"
+          onClick={() => {
+            setDraft(null);
+            onChange(clamp(value + 1));
+          }}
+          disabled={value >= max}
+          aria-label={`Increase ${label}`}
+          className="w-9 h-9 rounded-lg border border-[#DDD7CA] bg-[#FFFFFF] text-[#1F2937] hover:border-[#4A7BA7] hover:bg-[#FAF8F3] disabled:opacity-40 flex items-center justify-center ui-transition cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Quick Presets */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] text-[#5F6670] mr-0.5">Quick pick:</span>
+        {presets.map((preset) => {
+          const disabled = preset < min || preset > max;
+          const active = value === preset;
+          return (
+            <button
+              key={preset}
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setDraft(null);
+                onChange(preset);
+              }}
+              className={`px-2.5 py-1 text-xs font-semibold rounded-md border ui-transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                active
+                  ? 'bg-[#4A7BA7] text-white border-[#4A7BA7]'
+                  : 'bg-[#FFFFFF] text-[#1F2937] border-[#E4DFD5] hover:border-[#4A7BA7]'
+              }`}
+            >
+              {preset}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
@@ -76,7 +202,7 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
             <p className="text-sm text-[#5F6670] mt-0.5">
               {createdResult
                 ? 'Share the capacity-locked invite links below with your team and mentor.'
-                : 'Configure seat limits, target submission deadline, and your own role.'}
+                : 'Choose team size limits, target deadline, and your role in this room.'}
             </p>
           </div>
           <button
@@ -88,7 +214,7 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
                 onClose();
               }
             }}
-            className="p-2 text-[#5F6670] hover:text-[#1F2937] hover:bg-[#EFECE4] rounded-lg ui-transition"
+            className="p-2 text-[#5F6670] hover:text-[#1F2937] hover:bg-[#EFECE4] rounded-lg ui-transition cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -103,18 +229,32 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
               </div>
             )}
 
-            <div>
-              <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
-                Project / Team Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Autonomous Drone Navigation Benchmark"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FCFBF8] border border-[#DDD7CA] rounded-[10px] focus:outline-none focus:border-[#4A7BA7]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
+                  Project / Team Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Autonomous Drone Navigation Benchmark"
+                  className="w-full px-3.5 py-2.5 text-sm bg-[#FCFBF8] border border-[#DDD7CA] rounded-[10px] focus:outline-none focus:border-[#4A7BA7]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
+                  Target Deadline *
+                </label>
+                <CustomDatePicker
+                  required
+                  value={deadline}
+                  onChange={setDeadline}
+                  ariaLabel="Target Deadline"
+                />
+              </div>
             </div>
 
             <div>
@@ -130,44 +270,44 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
-                  Target Deadline *
+            {/* Dedicated Seat Capacity Selector */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-medium text-[#1F2937]">
+                  Choose Team &amp; Guide Capacity *
                 </label>
-                <CustomDatePicker
-                  required
-                  value={deadline}
-                  onChange={setDeadline}
-                  ariaLabel="Target Deadline"
-                />
+                <span className="text-xs text-[#5F6670]">
+                  Invite links auto-lock when seats fill
+                </span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
-                  Max Team Members
-                </label>
-                <input
-                  type="number"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <SeatCounterCard
+                  label="Team Members"
+                  subtitle={
+                    adminRole === 'member'
+                      ? `${remainingMembers} open via invite link + you`
+                      : `${remainingMembers} open via invite link`
+                  }
+                  icon={<Users className="w-4 h-4" />}
+                  value={maxMembers}
                   min={adminRole === 'member' ? 1 : 0}
                   max={100}
-                  required
-                  value={maxMembers}
-                  onChange={(e) => setMaxMembers(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FCFBF8] border border-[#DDD7CA] rounded-[10px] focus:outline-none focus:border-[#4A7BA7]"
+                  presets={[1, 2, 3, 4, 5, 6]}
+                  onChange={setMaxMembers}
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-[#1F2937] mb-1.5">
-                  Max Project Guides
-                </label>
-                <input
-                  type="number"
+                <SeatCounterCard
+                  label="Project Guides"
+                  subtitle={
+                    adminRole === 'guide'
+                      ? `${remainingGuides} open via invite link + you`
+                      : `${remainingGuides} open via invite link`
+                  }
+                  icon={<GraduationCap className="w-4 h-4" />}
+                  value={maxGuides}
                   min={adminRole === 'guide' ? 1 : 0}
                   max={50}
-                  required
-                  value={maxGuides}
-                  onChange={(e) => setMaxGuides(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#FCFBF8] border border-[#DDD7CA] rounded-[10px] focus:outline-none focus:border-[#4A7BA7]"
+                  presets={[0, 1, 2, 3]}
+                  onChange={setMaxGuides}
                 />
               </div>
             </div>
@@ -196,7 +336,7 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className={`flex items-start gap-3 p-4 border rounded-xl cursor-pointer ui-transition ${
+                    className={`flex items-start gap-3 p-3.5 border rounded-xl cursor-pointer ui-transition ${
                       adminRole === opt.value
                         ? 'bg-[#DCE8F5]/60 border-[#4A7BA7]'
                         : 'bg-[#FCFBF8] border-[#E4DFD5] hover:border-[#B9C7D6]'
@@ -227,14 +367,14 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 text-sm font-medium text-[#5F6670] bg-[#FAF8F3] border border-[#E4DFD5] rounded-[10px] hover:bg-[#EFECE4] ui-transition"
+                className="px-4 py-2.5 text-sm font-medium text-[#5F6670] bg-[#FAF8F3] border border-[#E4DFD5] rounded-[10px] hover:bg-[#EFECE4] ui-transition cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 text-sm font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-[10px] disabled:opacity-60 ui-transition"
+                className="px-5 py-2.5 text-sm font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-[10px] disabled:opacity-60 ui-transition cursor-pointer"
               >
                 {submitting ? 'Creating Room...' : 'Create Room & Generate Invites'}
               </button>
@@ -275,7 +415,7 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
                     <button
                       type="button"
                       onClick={() => copyLink(link)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-lg ui-transition"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-lg ui-transition cursor-pointer"
                     >
                       {copiedRole === link.role_type ? (
                         <>
@@ -292,11 +432,14 @@ export function CreateRoomModal({ onClose, onCreated }: CreateRoomModalProps) {
               );
             })}
 
-            <div className="flex justify-end pt-3 border-t border-[#E4DFD5]">
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E4DFD5]">
+              <span className="text-xs text-[#5F6670]">
+                You can adjust seat limits anytime under Room Admin &amp; Invites.
+              </span>
               <button
                 type="button"
                 onClick={() => onCreated(createdResult.team.id)}
-                className="px-5 py-2.5 text-sm font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-[10px] ui-transition"
+                className="px-5 py-2.5 text-sm font-medium text-white bg-[#4A7BA7] hover:bg-[#3A658C] rounded-[10px] ui-transition cursor-pointer shrink-0"
               >
                 Open Project Workspace
               </button>
