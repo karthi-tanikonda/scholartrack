@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 
@@ -46,30 +46,45 @@ export function CustomSelect({
     left: number;
     width: number;
     openUp: boolean;
-  }>({ top: 0, left: 0, width: 200, openUp: false });
+  } | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const selected = options.find((o) => o.value === value);
 
-  const updatePosition = () => {
-    if (!triggerRef.current) return;
+  const computeCoords = useCallback(() => {
+    if (!triggerRef.current) return null;
     const rect = triggerRef.current.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
-    const estimatedHeight = Math.min(260, options.length * 42 + 16);
+    const estimatedHeight = Math.min(260, Math.max(1, options.length) * 42 + 16);
     const openUp = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
-    setCoords({
+    const width = Math.max(rect.width, 160);
+    const margin = 12;
+    const clampedLeft = Math.min(Math.max(margin, rect.left), window.innerWidth - width - margin);
+    return {
       top: openUp ? rect.top - 6 : rect.bottom + 6,
-      left: rect.left,
-      width: Math.max(rect.width, 160),
+      left: clampedLeft,
+      width,
       openUp,
-    });
-  };
+    };
+  }, [options.length]);
+
+  const updatePosition = useCallback(() => {
+    const next = computeCoords();
+    if (next) setCoords(next);
+  }, [computeCoords]);
+
+  useLayoutEffect(() => {
+    if (open) {
+      updatePosition();
+    } else {
+      setCoords(null);
+    }
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
-    updatePosition();
 
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -98,7 +113,7 @@ export function CustomSelect({
       window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize, true);
     };
-  }, [open, options.length]);
+  }, [open, updatePosition]);
 
   const sizeClasses =
     size === 'sm'
@@ -114,7 +129,16 @@ export function CustomSelect({
         disabled={disabled}
         aria-label={ariaLabel}
         aria-expanded={open}
-        onClick={() => !disabled && setOpen((prev) => !prev)}
+        onClick={() => {
+          if (disabled) return;
+          if (!open) {
+            const nextCoords = computeCoords();
+            if (nextCoords) setCoords(nextCoords);
+            setOpen(true);
+          } else {
+            setOpen(false);
+          }
+        }}
         className={`w-full flex items-center justify-between gap-2 text-left bg-[#FFFFFF]/90 backdrop-blur-sm border rounded-[10px] ui-transition shadow-[0_1px_2px_rgba(31,41,55,0.03)] ${sizeClasses} ${
           open
             ? 'border-[#4A7BA7] ring-2 ring-[#DCE8F5]'
@@ -132,6 +156,7 @@ export function CustomSelect({
       </button>
 
       {open &&
+        coords &&
         createPortal(
           <div
             ref={menuRef}

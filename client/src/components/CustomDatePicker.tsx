@@ -74,10 +74,7 @@ export function CustomDatePicker({
   const [viewMonth, setViewMonth] = useState(
     parsedValue ? parsedValue.getMonth() : today.getMonth()
   );
-  const [coords, setCoords] = useState<{ top: number; left: number }>({
-    top: 0,
-    left: 0,
-  });
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -115,6 +112,8 @@ export function CustomDatePicker({
   useLayoutEffect(() => {
     if (open) {
       updatePosition();
+    } else {
+      setCoords(null);
     }
   }, [open, viewMonth, viewYear]);
 
@@ -221,7 +220,14 @@ export function CustomDatePicker({
         type="button"
         aria-label={ariaLabel}
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (!open) {
+            updatePosition();
+            setOpen(true);
+          } else {
+            setOpen(false);
+          }
+        }}
         className={`w-full flex items-center justify-between gap-2 text-left bg-[#FCFBF8] border rounded-[10px] ui-transition ${sizeClasses} ${
           open
             ? 'border-[#4A7BA7] ring-2 ring-[#DCE8F5] bg-[#FFFFFF]'
@@ -251,6 +257,7 @@ export function CustomDatePicker({
       </button>
 
       {open &&
+        coords &&
         createPortal(
           <div
             ref={popoverRef}
