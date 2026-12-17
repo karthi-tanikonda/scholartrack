@@ -10,19 +10,25 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch } from '../api';
-import type { MentorOverviewTeam } from '../types';
+import type { MentorOverviewTeam, TeamSummary } from '../types';
+import { RoleBadge } from '../components/Badge';
 import { DeleteRoomModal } from '../components/DeleteRoomModal';
 
 interface MentorDashboardPageProps {
   mode: 'overview' | 'health';
+  allTeams?: TeamSummary[];
   onRefreshTeams?: () => Promise<void>;
 }
 
-export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPageProps) {
+export function MentorDashboardPage({
+  mode,
+  allTeams = [],
+  onRefreshTeams,
+}: MentorDashboardPageProps) {
   const [teams, setTeams] = useState<MentorOverviewTeam[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [roomToDelete, setRoomToDelete] = useState<MentorOverviewTeam | null>(null);
+  const [roomToDelete, setRoomToDelete] = useState<{ id: number; name: string } | null>(null);
   const [deletingRoom, setDeletingRoom] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
@@ -105,6 +111,14 @@ export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPag
           >
             Cross-Team Health View
           </Link>
+          {allTeams.length > 0 && (
+            <Link
+              to="/workspaces"
+              className="px-4 py-2 text-sm font-medium rounded-lg text-[#5F6670] hover:text-[#1F2937] ui-transition"
+            >
+              All Project Rooms ({allTeams.length})
+            </Link>
+          )}
         </div>
       </div>
 
@@ -130,7 +144,8 @@ export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPag
         </div>
       ) : mode === 'overview' ? (
         /* Multi-Team Overview Grid */
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {teams.map((t) => {
             const hasOverdue = t.overdue_tasks > 0;
             return (
@@ -215,7 +230,7 @@ export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPag
                       type="button"
                       onClick={() => {
                         setDeleteError('');
-                        setRoomToDelete(t);
+                        setRoomToDelete({ id: t.id, name: t.name });
                       }}
                       title="Delete project room"
                       aria-label={`Delete ${t.name}`}
@@ -234,6 +249,86 @@ export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPag
               </div>
             );
           })}
+          </div>
+
+          {(() => {
+            const guideIds = new Set(teams.map((gt) => gt.id));
+            const otherRooms = allTeams.filter((item) => !guideIds.has(item.id));
+            if (otherRooms.length === 0) return null;
+            return (
+              <div className="space-y-4 pt-4 border-t border-[#E4DFD5]">
+                <div>
+                  <h2 className="text-lg font-semibold text-[#1F2937]">
+                    Other Rooms You Belong To ({otherRooms.length})
+                  </h2>
+                  <p className="text-sm text-[#5F6670]">
+                    Rooms where your role is Team Member or Admin Only (not enrolled as Project Guide).
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {otherRooms.map((r) => (
+                    <div
+                      key={r.id}
+                      className="glass-surface border border-[#E4DFD5] rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-[#4A7BA7] shadow-[0_4px_24px_-6px_rgba(31,41,55,0.06)] ui-transition"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="text-xl font-semibold text-[#1F2937] leading-snug">
+                            {r.name}
+                          </h3>
+                          <RoleBadge role={r.my_role} isAdmin={r.my_is_room_admin} />
+                        </div>
+                        {r.description && (
+                          <p className="text-sm text-[#5F6670] line-clamp-2 leading-relaxed">
+                            {r.description}
+                          </p>
+                        )}
+                        <div className="space-y-1.5">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-[#5F6670]">Overall Progress</span>
+                            <span className="font-semibold text-[#1F2937]">{r.progress_pct}%</span>
+                          </div>
+                          <div className="h-2.5 bg-[#EFECE4] rounded-full overflow-hidden">
+                            <div
+                              style={{ width: `${r.progress_pct}%` }}
+                              className="h-full bg-[#4A7BA7] rounded-full ui-transition"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="pt-4 border-t border-[#E4DFD5] flex items-center justify-between">
+                        <span className="text-xs text-[#5F6670]">
+                          Members {r.member_count}/{r.max_members} · Guides {r.guide_count}/{r.max_guides}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          {Boolean(r.my_is_room_admin) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteError('');
+                                setRoomToDelete({ id: r.id, name: r.name });
+                              }}
+                              title="Delete project room"
+                              aria-label={`Delete ${r.name}`}
+                              className="p-1.5 rounded-md text-[#94483E] hover:bg-[#F9EDEB] border border-transparent hover:border-[#E4C7C2] ui-transition cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                          <Link
+                            to={`/teams/${r.id}`}
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#4A7BA7] hover:text-[#3A658C]"
+                          >
+                            Open Room <ArrowRight className="w-4 h-4" />
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       ) : (
         /* Cross-Team Health View */

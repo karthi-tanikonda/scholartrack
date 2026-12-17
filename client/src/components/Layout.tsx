@@ -124,7 +124,7 @@ function WorkspaceShell({
         badge: `${teams.filter((t) => t.my_role === 'guide').length} mentored`,
       };
     }
-    if (location.pathname === '/mentor') {
+    if (location.pathname === '/mentor' || (location.pathname === '/' && hasGuideTeams)) {
       return {
         section: 'Mentor Console',
         title: 'Multi-Team Overview',
@@ -136,7 +136,7 @@ function WorkspaceShell({
       title: 'All My Project Rooms',
       badge: `${teams.length} ${teams.length === 1 ? 'room' : 'rooms'}`,
     };
-  }, [activeTeam, location.pathname, teams]);
+  }, [activeTeam, hasGuideTeams, location.pathname, teams]);
 
   return (
     <div className="min-h-screen w-full bg-[#F5F2EB] text-[#1F2937] flex flex-col md:flex-row">
@@ -187,7 +187,9 @@ function WorkspaceShell({
                     link={{
                       label: 'Multi-Team Overview',
                       href: '/mentor',
-                      active: location.pathname === '/mentor',
+                      active:
+                        location.pathname === '/mentor' ||
+                        (location.pathname === '/' && hasGuideTeams),
                       icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
                     }}
                   />
@@ -213,8 +215,10 @@ function WorkspaceShell({
                 <SidebarLink
                   link={{
                     label: 'All Project Rooms',
-                    href: '/',
-                    active: location.pathname === '/',
+                    href: '/workspaces',
+                    active:
+                      location.pathname === '/workspaces' ||
+                      (location.pathname === '/' && !hasGuideTeams),
                     badge: String(teams.length),
                     icon: <FolderKanban className="w-4 h-4 shrink-0" />,
                   }}
@@ -331,7 +335,7 @@ function WorkspaceShell({
 
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
               <Link
-                to="/"
+                to={currentPageMeta.section === 'Mentor Console' ? '/mentor' : '/workspaces'}
                 className="text-[#5F6670] hover:text-[#1F2937] transition-colors font-medium whitespace-nowrap"
               >
                 {currentPageMeta.section}
