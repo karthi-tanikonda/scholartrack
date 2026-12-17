@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Calendar, Plus, Users } from 'lucide-react';
+import { ArrowRight, Calendar, Plus, Trash2, Users } from 'lucide-react';
+import { apiFetch } from '../api';
 import type { TeamSummary } from '../types';
 import { RoleBadge } from '../components/Badge';
 import { CreateRoomModal } from '../components/CreateRoomModal';
+import { DeleteRoomModal } from '../components/DeleteRoomModal';
 
 interface WorkspacesHomePageProps {
   teams: TeamSummary[];
@@ -13,6 +15,24 @@ interface WorkspacesHomePageProps {
 export function WorkspacesHomePage({ teams, onRefreshTeams }: WorkspacesHomePageProps) {
   const navigate = useNavigate();
   const [showCreate, setShowCreate] = useState(false);
+  const [roomToDelete, setRoomToDelete] = useState<TeamSummary | null>(null);
+  const [deletingRoom, setDeletingRoom] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const handleConfirmDeleteRoom = async () => {
+    if (!roomToDelete) return;
+    setDeletingRoom(true);
+    setDeleteError('');
+    try {
+      await apiFetch(`/api/teams/${roomToDelete.id}`, { method: 'DELETE' });
+      setRoomToDelete(null);
+      await onRefreshTeams();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete project room.');
+    } finally {
+      setDeletingRoom(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -108,12 +128,28 @@ export function WorkspacesHomePage({ teams, onRefreshTeams }: WorkspacesHomePage
                     'No overdue tasks'
                   )}
                 </span>
-                <Link
-                  to={`/teams/${t.id}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A7BA7] hover:text-[#3A658C]"
-                >
-                  Enter Workspace <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="flex items-center gap-3">
+                  {Boolean(t.my_is_room_admin) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError('');
+                        setRoomToDelete(t);
+                      }}
+                      title="Delete project room"
+                      aria-label={`Delete ${t.name}`}
+                      className="p-1.5 rounded-md text-[#94483E] hover:bg-[#F9EDEB] border border-transparent hover:border-[#E4C7C2] ui-transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                  <Link
+                    to={`/teams/${t.id}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4A7BA7] hover:text-[#3A658C]"
+                  >
+                    Enter Workspace <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
@@ -128,6 +164,16 @@ export function WorkspacesHomePage({ teams, onRefreshTeams }: WorkspacesHomePage
             await onRefreshTeams();
             navigate(`/teams/${teamId}`);
           }}
+        />
+      )}
+
+      {roomToDelete && (
+        <DeleteRoomModal
+          teamName={roomToDelete.name}
+          busy={deletingRoom}
+          error={deleteError}
+          onCancel={() => !deletingRoom && setRoomToDelete(null)}
+          onConfirm={handleConfirmDeleteRoom}
         />
       )}
     </div>

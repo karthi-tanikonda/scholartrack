@@ -4,6 +4,7 @@ import { apiFetch } from '../api';
 import type { InviteLink, RosterMember, TeamSummary } from '../types';
 import { RoleBadge } from './Badge';
 import { CustomDatePicker } from './CustomDatePicker';
+import { DeleteRoomModal } from './DeleteRoomModal';
 
 interface RoomAdminPanelProps {
   team: TeamSummary;
@@ -12,6 +13,7 @@ interface RoomAdminPanelProps {
   isRoomAdmin: boolean;
   currentUserId: number;
   onRefresh: () => void;
+  onDeleted?: () => Promise<void>;
 }
 
 export function RoomAdminPanel({
@@ -21,6 +23,7 @@ export function RoomAdminPanel({
   isRoomAdmin,
   currentUserId,
   onRefresh,
+  onDeleted,
 }: RoomAdminPanelProps) {
   const [copiedRole, setCopiedRole] = useState<string | null>(null);
   const [copiedResetId, setCopiedResetId] = useState<number | null>(null);
@@ -30,6 +33,25 @@ export function RoomAdminPanel({
   const [savingSettings, setSavingSettings] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+  const [showDeleteRoom, setShowDeleteRoom] = useState(false);
+  const [deletingRoom, setDeletingRoom] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const handleConfirmDeleteRoom = async () => {
+    setDeletingRoom(true);
+    setDeleteError('');
+    try {
+      await apiFetch(`/api/teams/${team.id}`, { method: 'DELETE' });
+      setShowDeleteRoom(false);
+      if (onDeleted) {
+        await onDeleted();
+      }
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete project room.');
+    } finally {
+      setDeletingRoom(false);
+    }
+  };
 
   const copyLink = async (link: InviteLink) => {
     const fullUrl = `${window.location.origin}/invite/${link.role_type}/${link.token}`;
@@ -439,6 +461,39 @@ export function RoomAdminPanel({
           ))}
         </div>
       </div>
+
+      {isRoomAdmin && (
+        <div className="p-6 bg-[#FCFBF8] border border-[#E4C7C2] rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div>
+            <h3 className="text-base font-semibold text-[#94483E]">Delete Project Room</h3>
+            <p className="text-sm text-[#5F6670] mt-0.5">
+              Permanently remove <strong>{team.name}</strong> and all milestones, tasks, resources,
+              and invite links.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError('');
+              setShowDeleteRoom(true);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#B45343] hover:bg-[#994234] rounded-[10px] ui-transition cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete Project Room</span>
+          </button>
+        </div>
+      )}
+
+      {showDeleteRoom && (
+        <DeleteRoomModal
+          teamName={team.name}
+          busy={deletingRoom}
+          error={deleteError}
+          onCancel={() => !deletingRoom && setShowDeleteRoom(false)}
+          onConfirm={handleConfirmDeleteRoom}
+        />
+      )}
     </div>
   );
 }

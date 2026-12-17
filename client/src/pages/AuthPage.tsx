@@ -19,7 +19,9 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -42,10 +44,15 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (mode === 'signup' && password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setSubmitting(true);
     try {
       const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup';
-      const payload = mode === 'login' ? { email, password } : { name, email, password };
+      const payload =
+        mode === 'login' ? { email, password } : { name, email, password, confirmPassword };
       const res = await apiFetch<{ user: User }>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -220,6 +227,49 @@ export function AuthPage({ onAuthenticated }: AuthPageProps) {
                 </button>
               </div>
             </div>
+
+            {mode === 'signup' && (
+              <div>
+                <label
+                  htmlFor="auth-confirm-password"
+                  className="block text-sm font-medium text-[#1F2937] mb-1.5"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-[#5F6670] absolute left-3.5 top-3.5" />
+                  <input
+                    id="auth-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter your password"
+                    className={`w-full pl-10 pr-10 py-2.5 text-sm bg-[#FCFBF8] border rounded-[10px] focus:outline-none focus:ring-2 ui-transition ${
+                      confirmPassword.length > 0 && confirmPassword !== password
+                        ? 'border-[#B56357] focus:border-[#B56357] focus:ring-[#F6EAE8]'
+                        : 'border-[#DDD7CA] focus:border-[#4A7BA7] focus:ring-[#DCE8F5]'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="absolute right-3 top-3 text-[#5F6670] hover:text-[#1F2937] ui-transition"
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+                {confirmPassword.length > 0 && confirmPassword !== password && (
+                  <p className="mt-1.5 text-xs text-[#94483E]">Passwords do not match.</p>
+                )}
+              </div>
+            )}
 
             <button
               type="submit"

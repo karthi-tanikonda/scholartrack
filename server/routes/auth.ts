@@ -16,7 +16,7 @@ export function createAuthRouter(db: AppDatabase): Router {
   const router = Router();
 
   router.post('/signup', async (req, res) => {
-    const { name, email, password } = req.body ?? {};
+    const { name, email, password, confirmPassword } = req.body ?? {};
     const trimmedName = typeof name === 'string' ? name.trim() : '';
     const trimmedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
     const rawPassword = typeof password === 'string' ? password : '';
@@ -31,6 +31,10 @@ export function createAuthRouter(db: AppDatabase): Router {
     }
     if (rawPassword.length < 6) {
       res.status(400).json({ error: 'Password must be at least 6 characters.' });
+      return;
+    }
+    if (confirmPassword !== undefined && confirmPassword !== rawPassword) {
+      res.status(400).json({ error: 'Passwords do not match.' });
       return;
     }
 

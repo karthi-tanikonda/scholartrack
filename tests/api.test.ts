@@ -478,6 +478,34 @@ test('Admin Self-Role Options (Guide & Admin Only) and Seat Cap Guardrails', asy
       body: { max_members: 0 },
     });
     assert.equal(badCap.status, 409);
+
+    // Signup rejects mismatched confirmPassword when provided
+    const mismatchSignup = await api(srv.baseUrl, '/api/auth/signup', {
+      method: 'POST',
+      body: {
+        name: 'Mismatch Test',
+        email: 'mismatch@uni.edu',
+        password: 'password123',
+        confirmPassword: 'different123',
+      },
+    });
+    assert.equal(mismatchSignup.status, 400);
+
+    // Non-admin member cannot delete the project room; Room Admin can delete it
+    const nonAdminDelete = await api(srv.baseUrl, `/api/teams/${aTeamId}`, {
+      method: 'DELETE',
+      token: guest.token,
+    });
+    assert.equal(nonAdminDelete.status, 403);
+
+    const adminDelete = await api(srv.baseUrl, `/api/teams/${aTeamId}`, {
+      method: 'DELETE',
+      token: creator.token,
+    });
+    assert.equal(adminDelete.status, 200);
+
+    const afterDelete = await api(srv.baseUrl, `/api/teams/${aTeamId}`, { token: creator.token });
+    assert.equal(afterDelete.status, 403);
   } finally {
     await srv.close();
   }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   BarChart3,
@@ -47,6 +47,7 @@ interface TeamWorkspacePageProps {
 }
 
 export function TeamWorkspacePage({ user, onRefreshTeams }: TeamWorkspacePageProps) {
+  const navigate = useNavigate();
   const { teamId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const numericTeamId = Number(teamId);
@@ -485,6 +486,10 @@ export function TeamWorkspacePage({ user, onRefreshTeams }: TeamWorkspacePagePro
           isRoomAdmin={Boolean(membership.is_room_admin)}
           currentUserId={user.id}
           onRefresh={handleRefreshAll}
+          onDeleted={async () => {
+            await onRefreshTeams();
+            navigate('/');
+          }}
         />
       )}
 

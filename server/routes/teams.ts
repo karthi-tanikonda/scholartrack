@@ -472,6 +472,41 @@ export function createTeamsRouter(db: AppDatabase): Router {
     }
   );
 
+  // Admin: permanently delete a project room and all its isolated workspace data
+  router.delete(
+    '/teams/:teamId',
+    requireAuth(db),
+    requireTeamAccess(db),
+    requireRoomAdmin,
+    async (req, res) => {
+      const teamId = req.membership!.team_id;
+      const existing = await db.get<{ id: number; name: string }>(
+        'SELECT id, name FROM teams WHERE id = ?',
+        teamId
+      );
+
+      if (!existing) {
+        res.status(404).json({ error: 'Project room not found.' });
+        return;
+      }
+
+      await withImmediateTransaction(db, async (tx) => {
+        await tx.run('DELETE FROM activity_logs WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM weekly_checkins WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM mentor_reviews WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM meeting_minutes WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM research_resources WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM tasks WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM milestones WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM invite_links WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM team_memberships WHERE team_id = ?', teamId);
+        await tx.run('DELETE FROM teams WHERE id = ?', teamId);
+      });
+
+      res.json({ ok: true, deletedTeamId: teamId });
+    }
+  );
+
   // Admin: generate a 15-minute one-time password reset URL for a member/guide in this room
   router.post(
     '/teams/:teamId/members/:membershipId/reset-link',
