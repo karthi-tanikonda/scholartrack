@@ -262,12 +262,12 @@ export function ScrollGlobe({
         </div>
       </div>
 
-      {/* Smoothly Repositioning Interactive Globe */}
+      {/* Smoothly Repositioning Interactive Globe (strictly behind readable content) */}
       <div
-        className="fixed top-0 left-0 z-10 pointer-events-none will-change-transform transition-all duration-[1400ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+        className="fixed top-0 left-0 z-0 pointer-events-none will-change-transform transition-all duration-[1400ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{
           transform: globeTransform,
-          opacity: activeSection === 1 || activeSection === 3 ? 0.55 : 0.9,
+          opacity: activeSection === 1 || activeSection === 3 ? 0.38 : 0.85,
         }}
       >
         <div className="scale-75 sm:scale-90 lg:scale-100">
@@ -276,7 +276,7 @@ export function ScrollGlobe({
       </div>
 
       {/* Scroll Sections */}
-      <div className={transitionClassName}>
+      <div className={cn('relative z-20', transitionClassName)}>
       {sections.map((section, index) => (
         <section
           key={section.id}
