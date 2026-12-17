@@ -11,6 +11,7 @@ interface RoomAdminPanelProps {
   roster: RosterMember[];
   inviteLinks: InviteLink[];
   isRoomAdmin: boolean;
+  canDeleteRoom?: boolean;
   currentUserId: number;
   onRefresh: () => void;
   onDeleted?: () => Promise<void>;
@@ -21,6 +22,7 @@ export function RoomAdminPanel({
   roster,
   inviteLinks,
   isRoomAdmin,
+  canDeleteRoom = isRoomAdmin,
   currentUserId,
   onRefresh,
   onDeleted,
@@ -462,7 +464,7 @@ export function RoomAdminPanel({
         </div>
       </div>
 
-      {isRoomAdmin && (
+      {(isRoomAdmin || canDeleteRoom) && (
         <div className="p-6 bg-[#FCFBF8] border border-[#E4C7C2] rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-sm">
           <div>
             <h3 className="text-base font-semibold text-[#94483E]">Delete Project Room</h3>

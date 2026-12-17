@@ -472,13 +472,19 @@ export function createTeamsRouter(db: AppDatabase): Router {
     }
   );
 
-  // Admin: permanently delete a project room and all its isolated workspace data
+  // Admin or Project Guide: permanently delete a project room and all its isolated workspace data
   router.delete(
     '/teams/:teamId',
     requireAuth(db),
     requireTeamAccess(db),
-    requireRoomAdmin,
     async (req, res) => {
+      if (!req.membership!.is_room_admin && req.membership!.role !== 'guide') {
+        res.status(403).json({
+          error: 'Only Room Admins or Project Guides can delete a project room.',
+        });
+        return;
+      }
+
       const teamId = req.membership!.team_id;
       const existing = await db.get<{ id: number; name: string }>(
         'SELECT id, name FROM teams WHERE id = ?',

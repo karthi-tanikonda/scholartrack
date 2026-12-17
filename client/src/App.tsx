@@ -115,14 +115,20 @@ function AppRoutes() {
                   path="/"
                   element={
                     isGuideOnAnyTeam ? (
-                      <MentorDashboardPage mode="overview" />
+                      <MentorDashboardPage mode="overview" onRefreshTeams={refreshTeams} />
                     ) : (
                       <WorkspacesHomePage teams={teams} onRefreshTeams={refreshTeams} />
                     )
                   }
                 />
-                <Route path="/mentor" element={<MentorDashboardPage mode="overview" />} />
-                <Route path="/mentor/health" element={<MentorDashboardPage mode="health" />} />
+                <Route
+                  path="/mentor"
+                  element={<MentorDashboardPage mode="overview" onRefreshTeams={refreshTeams} />}
+                />
+                <Route
+                  path="/mentor/health"
+                  element={<MentorDashboardPage mode="health" onRefreshTeams={refreshTeams} />}
+                />
                 <Route
                   path="/workspaces"
                   element={<WorkspacesHomePage teams={teams} onRefreshTeams={refreshTeams} />}

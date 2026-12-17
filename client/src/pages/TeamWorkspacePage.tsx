@@ -484,6 +484,7 @@ export function TeamWorkspacePage({ user, onRefreshTeams }: TeamWorkspacePagePro
           roster={roster}
           inviteLinks={inviteLinks}
           isRoomAdmin={Boolean(membership.is_room_admin)}
+          canDeleteRoom={Boolean(membership.is_room_admin) || membership.role === 'guide'}
           currentUserId={user.id}
           onRefresh={handleRefreshAll}
           onDeleted={async () => {

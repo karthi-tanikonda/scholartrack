@@ -6,19 +6,42 @@ import {
   BarChart3,
   BookOpen,
   Clock,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { apiFetch } from '../api';
 import type { MentorOverviewTeam } from '../types';
+import { DeleteRoomModal } from '../components/DeleteRoomModal';
 
 interface MentorDashboardPageProps {
   mode: 'overview' | 'health';
+  onRefreshTeams?: () => Promise<void>;
 }
 
-export function MentorDashboardPage({ mode }: MentorDashboardPageProps) {
+export function MentorDashboardPage({ mode, onRefreshTeams }: MentorDashboardPageProps) {
   const [teams, setTeams] = useState<MentorOverviewTeam[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [roomToDelete, setRoomToDelete] = useState<MentorOverviewTeam | null>(null);
+  const [deletingRoom, setDeletingRoom] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const handleConfirmDeleteRoom = async () => {
+    if (!roomToDelete) return;
+    setDeletingRoom(true);
+    setDeleteError('');
+    try {
+      await apiFetch(`/api/teams/${roomToDelete.id}`, { method: 'DELETE' });
+      const deletedId = roomToDelete.id;
+      setRoomToDelete(null);
+      setTeams((prev) => prev.filter((item) => item.id !== deletedId));
+      await onRefreshTeams?.();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete project room.');
+    } finally {
+      setDeletingRoom(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -187,12 +210,26 @@ export function MentorDashboardPage({ mode }: MentorDashboardPageProps) {
                       <BookOpen className="w-3.5 h-3.5" /> Papers ({t.research_count})
                     </Link>
                   </div>
-                  <Link
-                    to={`/teams/${t.id}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#4A7BA7] hover:text-[#3A658C]"
-                  >
-                    Open Room <ArrowRight className="w-4 h-4" />
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError('');
+                        setRoomToDelete(t);
+                      }}
+                      title="Delete project room"
+                      aria-label={`Delete ${t.name}`}
+                      className="p-1.5 rounded-md text-[#94483E] hover:bg-[#F9EDEB] border border-transparent hover:border-[#E4C7C2] ui-transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                    <Link
+                      to={`/teams/${t.id}`}
+                      className="inline-flex items-center gap-1 text-sm font-semibold text-[#4A7BA7] hover:text-[#3A658C]"
+                    >
+                      Open Room <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -323,6 +360,16 @@ export function MentorDashboardPage({ mode }: MentorDashboardPageProps) {
             </table>
           </div>
         </div>
+      )}
+
+      {roomToDelete && (
+        <DeleteRoomModal
+          teamName={roomToDelete.name}
+          busy={deletingRoom}
+          error={deleteError}
+          onCancel={() => !deletingRoom && setRoomToDelete(null)}
+          onConfirm={handleConfirmDeleteRoom}
+        />
       )}
     </div>
   );

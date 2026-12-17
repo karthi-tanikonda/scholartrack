@@ -129,7 +129,7 @@ export function WorkspacesHomePage({ teams, onRefreshTeams }: WorkspacesHomePage
                   )}
                 </span>
                 <div className="flex items-center gap-3">
-                  {Boolean(t.my_is_room_admin) && (
+                  {(Boolean(t.my_is_room_admin) || t.my_role === 'guide') && (
                     <button
                       type="button"
                       onClick={() => {
